@@ -65,14 +65,14 @@ progress{display:block;width:100%;height:10px;accent-color:#76ead8;margin-top:13
 <header><div class="bar"><div class="brand"><span class="logo" aria-hidden="true">Go</span>Go Quiz</div><button type="button" class="header-button" id="home" hidden>К настройкам</button></div></header>
 <main>
 <section id="setup" aria-labelledby="title">
-  <div class="hero"><h1 id="title">Тесты по Go</h1><p>225 вопросов по языку Go. Выберите тему и отвечайте в своём темпе.</p></div>
+  <div class="hero"><h1 id="title">Тесты по Go</h1><p>Пройдите все 225 вопросов по Go одним тестом.</p></div>
   <div class="panel">
     <h2>Настроить тест</h2>
     <div class="settings">
       <label class="field">Тема<select id="topic"></select></label>
       <label class="field">Количество вопросов<select id="count"></select></label>
     </div>
-    <div class="action-row"><button class="primary" id="start">Начать тест</button><button class="secondary" id="resume" hidden>Продолжить тест</button></div>
+    <div class="action-row"><button class="primary" id="start">Начать полный тест</button><button class="secondary" id="resume" hidden>Продолжить тест</button></div>
     <p class="small">Один верный ответ из четырёх. Прогресс сохраняется в этом браузере.</p>
     <noscript><p>Включите JavaScript, чтобы пройти тест.</p></noscript>
   </div>
@@ -146,10 +146,18 @@ function topicQuestions() {
 
 function updateCounts() {
   const size = topicQuestions().length;
-  $("count").replaceChildren(...[10, 20, 40].filter(count => count < size)
-    .map(count => new Option(String(count), String(count))));
-  $("count").add(new Option("Все (" + size + ")", String(size)));
-  if (size > 10) $("count").value = "10";
+  $("count").replaceChildren(
+    new Option("Все (" + size + ")", String(size)),
+    ...[10, 20, 40].filter(count => count < size)
+      .map(count => new Option(String(count), String(count)))
+  );
+  $("count").value = $("topic").value === "0" || size <= 10 ? String(size) : "10";
+  updateStartLabel();
+}
+
+function updateStartLabel() {
+  const full = $("topic").value === "0" && Number($("count").value) === questions.length;
+  $("start").textContent = full ? "Начать полный тест" : "Начать тест";
 }
 
 function show(page) {
@@ -255,6 +263,7 @@ function showResult() {
 
 topics.forEach(([title], index) => $("topic").add(new Option(title, String(index))));
 $("topic").addEventListener("change", updateCounts);
+$("count").addEventListener("change", updateStartLabel);
 updateCounts();
 $("start").addEventListener("click", () => {
   const ids = shuffle(topicQuestions().map(question => question.id));
